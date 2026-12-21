@@ -1,0 +1,11 @@
+# Old P4 (Neumann type, |D^2 v|^2), P4/: float64, Gauss-Legendre 16 points per direction (4096 interior, 1536 boundary),
+# Adam 300 epochs lr 1e-3 at lambda = 1000, L-BFGS 40 steps at 1000, 60 at 8000, 200 at 64000 (history 100).
+# Run once more with  --sampling random --n-int 10000 --n-bdry 20000 --tag random  for the Monte Carlo version.
+problem: neumann_type
+dtype: float64
+sampling: gauss
+gauss_q: 16
+adam_epochs: 300
+adam_lr: 1.0e-3
+lbfgs_stages: [[1000, 40], [8000, 60], [64000, 200]]
+lbfgs_history: 100

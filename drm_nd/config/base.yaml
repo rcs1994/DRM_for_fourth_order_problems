@@ -1,0 +1,57 @@
+# Defaults for every run.  Any entry can be overridden by a later YAML file or on the command line
+# (e.g. --n-int 20000).  The values here are placeholders for the shared setup (Phase 3 of the plan).
+
+problem: simply_supported      # clamped | simply_supported | cahn_hilliard | neumann_type
+dim: 3
+exact: gaussian                # sinprod | gaussian
+exact_center: [0.4, 0.5, 0.6]  # gaussian only: u = exp(-exact_width |x - center|^2)
+exact_width: 4.0
+
+# training points
+sampling: random               # random (Monte Carlo) | gauss (Gauss-Legendre)
+n_int: 10000                   # interior points
+n_bdry: 20000                  # boundary points
+n_pairs: 8000                  # pairs of boundary points (clamped only: fractional norms)
+gauss_q: 16                    # points per direction when sampling = gauss
+
+# network
+width: 50
+depth: 4                       # hidden layers
+dtype: float64
+seed: 0
+
+# problem options
+ch_constraint: point           # cahn_hilliard: point | mean
+ch_point: null                 # cahn_hilliard point x0; null = cube centre
+same_face_only: false          # clamped: tangential-gradient seminorm only over pairs on the same face
+
+# Adam phase
+adam_epochs: 3000
+adam_lr: 1.0e-3
+adam_scheduler: none           # none | plateau
+plateau_factor: 0.1
+plateau_patience: 500
+adam_lambda: null              # null = lambda of the first L-BFGS stage
+
+# L-BFGS stages: list of [lambda, number of optimizer.step() calls]
+lbfgs_stages: [[200, 50], [3200, 50], [64000, 400]]
+lbfgs_max_iter: 20             # inner iterations per step() call
+lbfgs_history: 50
+lbfgs_tol_grad: 1.0e-12
+lbfgs_tol_change: 1.0e-14
+stop_on_stall: true
+
+# logging and evaluation
+log_every: 100                 # Adam epochs between log lines
+log_every_lbfgs: 10            # L-BFGS steps between log lines
+eval_grid: gauss               # gauss | uniform (old 50^3 grid)
+eval_q: 32                     # Gauss points per direction for the errors
+eval_res: 50                   # uniform grid resolution
+eval_qb: 48                    # Gauss points per direction on each face (boundary norms)
+eval_pairs: 40000              # random boundary pairs for the fractional norms (clamped)
+eval_seed: 12345
+slice_z: 0.3
+
+device: cpu
+out_root: runs
+tag: ''

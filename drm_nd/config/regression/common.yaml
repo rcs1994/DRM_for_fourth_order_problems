@@ -1,0 +1,6 @@
+# Regression check: reproduce the Dec 2026 3D results (inputs/sec_num_exp.tex, figures/3D Experiments/*/errors.csv).
+dim: 3
+exact: sinprod
+eval_grid: uniform             # the old validation grid, so the numbers are comparable
+eval_res: 50
+out_root: runs/regression

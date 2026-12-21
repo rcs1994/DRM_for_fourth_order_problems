@@ -1,0 +1,11 @@
+# Old P2 (simply supported), P2/v1_P2_DRM: float64, 10000 / 20000 points, Adam 5000 epochs lr 1e-3 at lambda = 200,
+# L-BFGS 50 steps at 200, 50 at 3200, 400 at 64000 (the 800 and 12800 stages in the code get 0 steps).
+problem: simply_supported
+dtype: float64
+sampling: random
+n_int: 10000
+n_bdry: 20000
+adam_epochs: 5000
+adam_lr: 1.0e-3
+lbfgs_stages: [[200, 50], [3200, 50], [64000, 400]]
+lbfgs_history: 50

@@ -1,0 +1,18 @@
+# Old P1 (clamped). Paper text: single precision, 10000 interior points, 8000 boundary pairs, lambda = 8000 fixed,
+# Adam 3000 epochs (lr 1e-4, reduced by 0.1 after 500 epochs without improvement), then 600 L-BFGS iterations.
+# NOTE: v3_P1_DRM has adam_epochs = 300 and v2 has 100 L-BFGS steps; which version produced the numbers is unknown.
+# Here: the paper text, with "600 iterations" read as 600 step() calls (as for P2-P4).
+problem: clamped
+dtype: float32
+sampling: random
+n_int: 10000
+n_pairs: 8000
+adam_epochs: 3000
+adam_lr: 1.0e-4
+adam_scheduler: plateau
+adam_lambda: 8000
+lbfgs_stages: [[8000, 600]]
+lbfgs_history: 100
+lbfgs_tol_grad: 1.0e-10
+lbfgs_tol_change: 1.0e-10
+stop_on_stall: false

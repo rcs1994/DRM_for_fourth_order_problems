@@ -1,0 +1,12 @@
+# Old P3 (Cahn-Hilliard), P3/v1_P3_DRM: float64, 10000 / 20000 points, point value at (1/2,1/2,1/2),
+# Adam 3000 epochs lr 1e-3 at lambda = 200, L-BFGS 50 steps at 200, 50 at 12800, 200 at 64000.
+problem: cahn_hilliard
+ch_constraint: point
+dtype: float64
+sampling: random
+n_int: 10000
+n_bdry: 20000
+adam_epochs: 3000
+adam_lr: 1.0e-3
+lbfgs_stages: [[200, 50], [12800, 50], [64000, 200]]
+lbfgs_history: 50
