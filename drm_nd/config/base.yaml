@@ -40,6 +40,8 @@ lbfgs_history: 50
 lbfgs_tol_grad: 1.0e-12
 lbfgs_tol_change: 1.0e-14
 stop_on_stall: true
+lbfgs_converge_tol: 0           # >0: end the last stage once the loss stops changing (old code: 1e-9)
+init_model: null               # path to a model_final.pt to start from
 
 # logging and evaluation
 log_every: 100                 # Adam epochs between log lines

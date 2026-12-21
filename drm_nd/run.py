@@ -45,7 +45,7 @@ OPTIONS = {
     'adam_epochs': int, 'adam_lr': float, 'adam_scheduler': str, 'plateau_factor': float,
     'plateau_patience': int, 'adam_lambda': float,
     'lbfgs_stages': str, 'lbfgs_max_iter': int, 'lbfgs_history': int, 'lbfgs_tol_grad': float,
-    'lbfgs_tol_change': float, 'stop_on_stall': 'bool',
+    'lbfgs_tol_change': float, 'stop_on_stall': 'bool', 'lbfgs_converge_tol': float, 'init_model': str,
     'log_every': int, 'log_every_lbfgs': int,
     'eval_grid': str, 'eval_q': int, 'eval_res': int, 'eval_qb': int, 'eval_pairs': int, 'eval_seed': int,
     'slice_z': float, 'device': str, 'out_root': str, 'tag': str,
@@ -136,6 +136,10 @@ def main(argv=None):
     pts = make_training_points(cfg, d, cfg['seed'], dtype, device)
     problem = PROBLEMS[cfg['problem']](exact, pts, cfg)
     net = MLP(d, cfg['width'], cfg['depth']).to(device=device, dtype=dtype)
+    if cfg.get('init_model'):
+        net.load_state_dict(torch.load(cfg['init_model'], map_location=device))
+        net.to(dtype=dtype)
+        log(f"starting from the weights in {cfg['init_model']}")
     log(f"problem {cfg['problem']}, exact {cfg['exact']}, sampling {cfg['sampling']}: "
         + ', '.join(f"{k} {v['X'].shape[0]}" for k, v in pts.items()))
 
@@ -158,7 +162,7 @@ def main(argv=None):
         json.dump(errors, fh, indent=2)
     np.savez(os.path.join(out, 'slices.npz'), **slices(net, exact, d, dtype, device, z=cfg['slice_z']))
     log('final errors: ' + ', '.join(f"{k} {errors[k]:.3e}" for k in
-                                     ('L2_rel', 'H1semi_rel', 'H2semi_rel', 'H2_rel', 'star_rel')))
+                                     ('L2_rel', 'H1semi_rel', 'H2semi_rel', 'H2_rel', 'star_rel', 'energy_gap', 'penalized_gap')))
     log(f"done in {runtime:.0f}s")
 
 

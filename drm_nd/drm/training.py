@@ -7,6 +7,9 @@ Training: an Adam phase, then L-BFGS with a continuation in lambda (as in the 3D
            lambda), then `steps` calls of optimizer.step(); each call does up to lbfgs_max_iter inner
            iterations.  This is how 'iterations' are counted in the current 3D text (e.g. "50 at lambda=200").
            With stop_on_stall, a stage ends early once a step leaves the parameters unchanged.
+           With lbfgs_converge_tol > 0, the LAST stage ends once the loss changed by less than
+           tol * max(1, |loss|) over the previous 20 steps (the rule in the old P2/P3 code, there with tol = 1e-9);
+           give the last stage a large step budget and let this rule end it.
 The model reported is the FINAL one.  (No 'best' model is chosen by its error: that would use the exact
 solution to pick the result.)
 """
@@ -51,7 +54,9 @@ def train(net, problem, cfg, log, monitor_pts, exact):
 
     # ---------------- L-BFGS with lambda continuation ----------------
     step = 0
-    for lam, n_steps in stages:
+    for k_stage, (lam, n_steps) in enumerate(stages):
+        final_stage = k_stage == len(stages) - 1
+        stage_losses = []
         opt = torch.optim.LBFGS(params, lr=1.0, line_search_fn='strong_wolfe', max_iter=cfg['lbfgs_max_iter'],
                                 history_size=cfg['lbfgs_history'], tolerance_grad=cfg['lbfgs_tol_grad'],
                                 tolerance_change=cfg['lbfgs_tol_change'])
@@ -68,13 +73,21 @@ def train(net, problem, cfg, log, monitor_pts, exact):
             before = torch.cat([p.detach().reshape(-1) for p in params]).clone()
             opt.step(closure)
             step += 1
+            stage_losses.append(float(last['loss']))
+            converged = (final_stage and cfg.get('lbfgs_converge_tol', 0) > 0 and len(stage_losses) > 20 and
+                         abs(stage_losses[-21] - stage_losses[-1])
+                         < cfg['lbfgs_converge_tol'] * max(1.0, abs(stage_losses[-1])))
             stalled = torch.equal(before, torch.cat([p.detach().reshape(-1) for p in params]))
-            if i % cfg['log_every_lbfgs'] == 0 or i == n_steps - 1 or stalled:
+            if i % cfg['log_every_lbfgs'] == 0 or i == n_steps - 1 or stalled or converged:
                 record('lbfgs', step, lam, last['loss'], last['parts'])
             if not torch.isfinite(last['loss']):
                 log('loss is not finite: stopping')
                 return history, 'nonfinite'
             if stalled and cfg['stop_on_stall']:
                 log(f'  stage lambda={lam}: parameters unchanged after step {i + 1}, moving on')
+                break
+            if converged:
+                log(f'  final stage: loss changed < {cfg["lbfgs_converge_tol"]:g} (relative) over 20 steps; '
+                    f'stopping after step {i + 1}')
                 break
     return history, 'ok'

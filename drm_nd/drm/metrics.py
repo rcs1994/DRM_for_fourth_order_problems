@@ -113,10 +113,46 @@ def star_norm(net, problem_cls, exact, cfg, d, dtype, device, interior):
     return res
 
 
+class ExactNet(torch.nn.Module):
+    """The exact solution used as a 'network' (autograd works through the sympy-generated torch functions)."""
+    def __init__(self, exact):
+        super().__init__(); self.exact = exact
+
+    def forward(self, X):
+        return self.exact.u(X)
+
+
+def energy_gap(net, problem_cls, exact, cfg, d, dtype, device):
+    """
+    Energy (the loss without penalty terms, lambda = 0) of the network minus that of the exact solution,
+    both with Gauss-Legendre rules (eval_q per direction inside, eval_qb on each face).  With the penalties
+    near zero this is the optimization error in the energy; e.g. for cahn_hilliard and simply_supported
+    E(v) - E(u) = 1/2 ||Delta e||^2 + (boundary terms that vanish when the boundary conditions hold).
+    The energy gap can be NEGATIVE when the network violates the boundary conditions (dropping a constraint can
+    lower the energy).  So the penalized gap  L_lam(v) - L_lam(u)  at the final lambda is reported as well; it is
+    the quantity the optimizer actually decreases (it can be slightly negative too, by O(1/lambda), because the
+    minimizer of L_lam is u_lam, not u).
+    """
+    rng = np.random.default_rng(cfg['eval_seed'])
+    pts = {'int': sampling.gauss_interior(cfg['eval_q'], d, dtype, device),
+           'bdry': sampling.gauss_boundary(cfg['eval_qb'], d, dtype, device)}
+    if problem_cls.name == 'clamped':
+        pts['pair_x'] = sampling.random_boundary(cfg['eval_pairs'], d, rng, dtype, device)
+        pts['pair_y'] = sampling.random_boundary(cfg['eval_pairs'], d, rng, dtype, device)
+    prob = problem_cls(exact, pts, cfg)
+    lam = cfg['lbfgs_stages'][-1][0] if cfg['lbfgs_stages'] else cfg['adam_lambda']
+    out = {}
+    for key, l in (('energy', 0.0), ('penalized', lam)):
+        a = float(prob.loss(net, l)[0].detach()); b = float(prob.loss(ExactNet(exact), l)[0].detach())
+        out.update({f'{key}_net': a, f'{key}_exact': b, f'{key}_gap': a - b})
+    return out
+
+
 def evaluate(net, problem_cls, exact, cfg, d, dtype, device):
     P = eval_points(cfg, d, dtype, device)
     out = interior_errors(net, exact, P)
     out.update(star_norm(net, problem_cls, exact, cfg, d, dtype, device, out))
+    out.update(energy_gap(net, problem_cls, exact, cfg, d, dtype, device))
     return out
 
 

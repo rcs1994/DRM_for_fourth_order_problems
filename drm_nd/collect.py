@@ -21,7 +21,7 @@ import yaml
 GROUP = ['problem', 'dim', 'exact', 'sampling', 'ch_constraint', 'final_lambda', 'dtype', 'n_int', 'n_bdry',
          'width', 'depth', 'tag']
 METRICS = ['L2_rel', 'L2_meanfree_rel', 'H1semi_rel', 'H2semi_rel', 'lap_rel', 'H2_rel', 'H2sum_rel', 'star_rel',
-           'star_with_mean_rel', 'runtime_s']
+           'star_with_mean_rel', 'energy_gap', 'penalized_gap', 'runtime_s']
 
 # Dec 2026 numbers: Paper2-DRM_Fourth_Order_Neumann/figures/3D Experiments/P*/errors.csv
 # (H2 for P1-P3 is ||e|| + |e|_1 + |e|_2 ('H2sum' here); for P4 it is sqrt of the sum of squares ('H2'))
