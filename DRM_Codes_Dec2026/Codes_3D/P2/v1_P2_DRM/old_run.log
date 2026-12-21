@@ -1,0 +1,19 @@
+(10000, 3)
+Boundary points shape: (20000, 3)
+Normal vector shape: (20000, 3)
+(10000, 3) (20000, 3) (20000, 3)
+================================================================================
+PHASE 1: Training with Adam Optimizer
+================================================================================
+Epoch 0 | Total loss: 23.04983787 | Loss_int: 1.40625605
+Epoch 0 | L2 Error: 0.08424553 | Relative L2 Error: 4.70350486
+Epoch 50 | Total loss: -0.03407195 | Loss_int: -0.07726237
+Epoch 50 | L2 Error: 0.01538799 | Relative L2 Error: 0.85912535
+Epoch 100 | Total loss: -0.06238043 | Loss_int: -0.12797915
+Epoch 100 | L2 Error: 0.01196425 | Relative L2 Error: 0.66797525
+Epoch 150 | Total loss: -0.07920129 | Loss_int: -0.14628808
+Epoch 150 | L2 Error: 0.01115889 | Relative L2 Error: 0.62301116
+Epoch 200 | Total loss: -0.09437265 | Loss_int: -0.15984527
+Epoch 200 | L2 Error: 0.01043426 | Relative L2 Error: 0.58255445
+Epoch 250 | Total loss: -0.10771239 | Loss_int: -0.17278970
+Epoch 250 | L2 Error: 0.00979306 | Relative L2 Error: 0.54675557

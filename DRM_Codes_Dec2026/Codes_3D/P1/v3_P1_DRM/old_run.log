@@ -1,0 +1,22 @@
+(10000, 3)
+Number of valid boundary point pairs: 8000
+Boundary pointsx shape: (8000, 3)
+Normal vectorx shape: (8000, 3)
+Boundary pointsy shape: (8000, 3)
+Normal vectory shape: (8000, 3)
+(10000, 3) (8000, 3) (8000, 3) (8000, 3) (8000, 3)
+================================================================================
+PHASE 1: Training with Adam Optimizer
+================================================================================
+Epoch 0 | Total loss: 111659.07031250 | Loss_int: -3.36137342
+Epoch 0 | L2 Error: 0.27914426 | Relative L2 Error: 15.58487892
+Epoch 100 | Total loss: 5315.47558594 | Loss_int: -0.14865191
+Epoch 100 | L2 Error: 0.01198790 | Relative L2 Error: 0.66929531
+Epoch 200 | Total loss: 5238.19873047 | Loss_int: -0.03084399
+Epoch 200 | L2 Error: 0.01598894 | Relative L2 Error: 0.89267697
+
+================================================================================
+PHASE 2: Fine-tuning with LBFGS Optimizer
+================================================================================
+LBFGS Iteration 0 | Total loss: 4577.02148438 | Loss_int: -0.00727669
+LBFGS Iteration 0 | L2 Error: 0.01726275 | Relative L2 Error: 0.96379528
