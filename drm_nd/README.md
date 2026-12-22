@@ -20,6 +20,8 @@ The loss formulas are those of `DRM_Codes_Dec2026/Codes_3D/*/pde.py`, written fo
     run.py           one run (all options: python run.py --help)
     make_runs.py     writes a sweep: sweeps/<name>/commands.txt and one worker_<k>.sh per GPU
     collect.py       gathers runs/<name>/ into all_runs.csv and summary.csv (mean/std/min/max over seeds)
+    plots.py         figures from run folders: slices (exact / computed / error), error vs lambda,
+                     error vs training time (python plots.py --help)
     config/base.yaml             defaults
     config/regression/*.yaml     settings of the Dec 2026 3D runs (Phase 2)
     drm/exact.py     exact solutions (sympy -> torch): u, derivatives, f = Δ²u, boundary data
@@ -53,6 +55,15 @@ of the natural boundary terms; flipping a sign is shown to be detected), (4) a t
     python make_runs.py --name runB --problems clamped simply_supported cahn_hilliard --exacts gaussian \
         --seeds 0-2 --final-lambdas 200,800,3200,12800,51200,204800 --continuation 200,4,50,400 --gpus 0,1,2,3
 
+## Figures
+
+    python plots.py slices  runs/pilot --seed 0 --exact gaussian --out figs/pilot_slices.pdf
+    python plots.py history runs/pilot --seed 0 --exact gaussian --out figs/pilot_history.pdf
+    python plots.py lambda  runs/runB --metric L2_rel --out figs/error_vs_lambda.pdf
+
+Each problem keeps the same color in every figure. `--metric` takes any relative error in errors.json
+(e.g. `star_rel`, the norm the main theorem bounds).
+
 ## Conventions and notes
 
 * Run folder name: `<problem>_d<d>_<exact>_<sampling>[_<ch constraint>]_lam<final lambda>[_<tag>]_seed<seed>`.
@@ -61,6 +72,11 @@ of the natural boundary terms; flipping a sign is shown to be detected), (4) a t
 * L-BFGS "steps": each stage `[lambda, steps]` uses a fresh L-BFGS optimizer and `steps` calls of
   `optimizer.step()`, each with up to `lbfgs_max_iter` (20) inner iterations — the counting used in the
   current 3D text.
+* errors.json also holds `energy_gap` = E(u_theta) - E(u) (loss without penalties, Gauss rules) and
+  `penalized_gap` (the same at the final lambda). With the boundary conditions met, the energy gap is the
+  optimization error in the energy; it can be negative when the network violates them.
+* `--init-model <run>/model_final.pt` continues training from saved weights (same seed = same training points);
+  `--lbfgs-converge-tol 1e-9` ends the last L-BFGS stage once the loss stops changing.
 * The reported model is the final one (no model is selected by its error against the exact solution).
 * `H2sum_rel` reproduces the old P1-P3 "relative H2 error": (‖e‖ + |e|₁ + |e|₂) / sqrt(‖u‖² + |u|₁² + |u|₂²).
   It mixes two norms and is kept only for the comparison; use `H2_rel` (or the seminorms) for new results.
