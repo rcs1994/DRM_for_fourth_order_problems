@@ -45,7 +45,7 @@ OPTIONS = {
     'adam_epochs': int, 'adam_lr': float, 'adam_scheduler': str, 'plateau_factor': float,
     'plateau_patience': int, 'adam_lambda': float,
     'lbfgs_stages': str, 'lbfgs_max_iter': int, 'lbfgs_history': int, 'lbfgs_tol_grad': float,
-    'lbfgs_tol_change': float, 'stop_on_stall': 'bool', 'lbfgs_converge_tol': float, 'init_model': str,
+    'lbfgs_tol_change': float, 'stop_on_stall': 'bool', 'lbfgs_converge_tol': float, 'init_model': str, 'weight_bound': float,
     'log_every': int, 'log_every_lbfgs': int,
     'eval_grid': str, 'eval_q': int, 'eval_res': int, 'eval_qb': int, 'eval_pairs': int, 'eval_seed': int,
     'slice_z': float, 'device': str, 'out_root': str, 'tag': str,
@@ -150,6 +150,7 @@ def main(argv=None):
     runtime = time.time() - t0
 
     torch.save(net.state_dict(), os.path.join(out, 'model_final.pt'))
+    max_w = max(float(p.detach().abs().max()) for p in net.parameters())
     if history:
         keys = sorted({k for row in history for k in row}, key=lambda k: (k not in ('phase', 'step', 'lambda'), k))
         with open(os.path.join(out, 'history.csv'), 'w', newline='') as fh:
@@ -157,7 +158,7 @@ def main(argv=None):
             wr.writeheader(); wr.writerows(history)
 
     errors = evaluate(net, PROBLEMS[cfg['problem']], exact, cfg, d, dtype, device)
-    errors.update({'status': status, 'runtime_s': runtime, 'final_loss': history[-1]['loss'] if history else None})
+    errors.update({'status': status, 'runtime_s': runtime, 'max_abs_weight': max_w, 'final_loss': history[-1]['loss'] if history else None})
     with open(os.path.join(out, 'errors.json'), 'w') as fh:
         json.dump(errors, fh, indent=2)
     np.savez(os.path.join(out, 'slices.npz'), **slices(net, exact, d, dtype, device, z=cfg['slice_z']))

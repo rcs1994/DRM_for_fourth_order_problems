@@ -42,6 +42,7 @@ lbfgs_tol_change: 1.0e-14
 stop_on_stall: true
 lbfgs_converge_tol: 0           # >0: end the last stage once the loss stops changing (old code: 1e-9)
 init_model: null               # path to a model_final.pt to start from
+weight_bound: 0                # R > 0: clip all weights and biases to [-R, R] after each step (0 = off)
 
 # logging and evaluation
 log_every: 100                 # Adam epochs between log lines
