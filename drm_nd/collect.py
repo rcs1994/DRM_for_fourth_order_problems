@@ -93,7 +93,7 @@ def main():
     write_csv(os.path.join(args.root, 'summary.csv'), summ)
     print(f'{len(rows)} runs, {len(summ)} groups -> {args.root}/all_runs.csv, summary.csv')
     if args.compare_old:
-        print(f"\n{'problem':18s} {'sampling':8s} {'seeds':>5s} | {'rel L2  old':>12s} {'new mean [min, max]':>28s} |"
+        print(f"\n{'problem':18s} {'variant':16s} {'sampling':8s} {'seeds':>5s} | {'rel L2  old':>12s} {'new mean [min, max]':>28s} |"
               f" {'rel H2  old':>12s} {'new mean [min, max]':>28s}")
         for s in summ:
             if s['problem'] not in OLD or s['exact'] != 'sinprod' or s['dim'] != 3:
@@ -101,10 +101,11 @@ def main():
             l2_old, h2_old, h2key = OLD[s['problem']]
             fmt = lambda m: (f"{s[m + '_mean']:.3e} [{s[m + '_min']:.2e}, {s[m + '_max']:.2e}]"
                              if m + '_mean' in s else 'n/a')
-            print(f"{s['problem']:18s} {s['sampling']:8s} {s['n_seeds']:5d} | {l2_old:12.3e} {fmt('L2_rel'):>28s} |"
+            variant = '/'.join(x for x in (s['ch_constraint'], s['tag']) if x) or '-'
+            print(f"{s['problem']:18s} {variant:16s} {s['sampling']:8s} {s['n_seeds']:5d} | {l2_old:12.3e} {fmt('L2_rel'):>28s} |"
                   f" {h2_old:12.3e} {fmt(h2key):>28s}")
             if s['problem'] == 'cahn_hilliard':
-                print(f"{'':18s} {'':8s} {'':5s} | {'mean-free L2':>12s} {fmt('L2_meanfree_rel'):>28s} |")
+                print(f"{'':18s} {'':16s} {'':8s} {'':5s} | {'mean-free L2':>12s} {fmt('L2_meanfree_rel'):>28s} |")
 
 
 if __name__ == '__main__':
